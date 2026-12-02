@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from langchain_glean.retrievers import GleanSearchRetriever
+from langchain_glean.retrievers.search import SearchBasicRequest
 from langchain_glean.tools.search import GleanSearchTool
 
 
@@ -93,6 +94,22 @@ class TestGleanSearchToolDataSources:
     def test_invoke_with_data_sources(self) -> None:
         """End-to-end LangChain path: invoke() with both schema fields set."""
         result = self.tool.invoke({"query": "quarterly report", "data_sources": ["slack"]})
+
+        assert "Sample Document" in result
+        self._assert_datasource_facet(self.mock_search.query.call_args.kwargs)
+
+    def test_run_with_dict_input_data_sources(self) -> None:
+        """A dict input carrying a data_sources key is routed into the request."""
+        result = self.tool._run(query={"query": "quarterly report", "data_sources": ["slack"]})
+
+        assert "Sample Document" in result
+        self._assert_datasource_facet(self.mock_search.query.call_args.kwargs)
+
+    def test_run_request_object_data_sources_override(self) -> None:
+        """An explicit data_sources parameter overrides the request object's."""
+        request = SearchBasicRequest(query="quarterly report", data_sources=["gdrive"])
+
+        result = self.tool._run(query=request, data_sources=["slack"])
 
         assert "Sample Document" in result
         self._assert_datasource_facet(self.mock_search.query.call_args.kwargs)

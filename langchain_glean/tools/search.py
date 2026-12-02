@@ -42,7 +42,7 @@ class GleanSearchTool(BaseTool):
         try:
             if isinstance(query, SearchBasicRequest):
                 if data_sources is not None:
-                    query = query.model_copy(update={"data_sources": data_sources})
+                    query = SearchBasicRequest(query=query.query, data_sources=data_sources)
                 docs = self.retriever.invoke(query)  # type: ignore[arg-type]
             elif isinstance(query, str):
                 if data_sources:
@@ -101,7 +101,7 @@ class GleanSearchTool(BaseTool):
         try:
             if isinstance(query, SearchBasicRequest):
                 if data_sources is not None:
-                    query = query.model_copy(update={"data_sources": data_sources})
+                    query = SearchBasicRequest(query=query.query, data_sources=data_sources)
                 docs = await self.retriever.ainvoke(query)  # type: ignore[arg-type]
             elif isinstance(query, str):
                 if data_sources:
